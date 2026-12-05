@@ -1,0 +1,112 @@
+# Compila DMX V2 per macOS (app universale Apple Silicon + Intel), Windows e Linux a ogni push.
+# I risultati si scaricano dalla pagina "Actions" del repository (sezione Artifacts).
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:   # pulsante "Run workflow" nella pagina Actions
+
+env:
+  FLTK_TAG: release-1.4.5
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: FLTK 1.4 (universale arm64 + x86_64)
+        run: |
+          git clone --depth 1 --branch "$FLTK_TAG" https://github.com/fltk/fltk.git fltk-src
+          cmake -S fltk-src -B fltk-build -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 \
+            -DFLTK_BUILD_TEST=OFF -DFLTK_BUILD_EXAMPLES=OFF -DFLTK_BUILD_FLUID=OFF \
+            -DFLTK_BUILD_FLTK_OPTIONS=OFF -DFLTK_BUILD_HTML_DOCS=OFF -DFLTK_BUILD_PDF_DOCS=OFF
+          cmake --build fltk-build -j 4
+
+      - name: Compila DMX V2
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 \
+            -DFLTK_DIR="$PWD/fltk-build"
+          cmake --build build -j 4
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Pacchetto
+        run: |
+          mkdir -p dist
+          ditto build/DmxV2.app dist/DmxV2.app
+          cp build/dmxcli profiles.json README.md dist/
+          lipo -info dist/DmxV2.app/Contents/MacOS/DmxV2
+          (cd dist && ditto -c -k --keepParent DmxV2.app DmxV2-mac.zip && rm -rf DmxV2.app)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DmxV2-macOS
+          path: dist/
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: FLTK 1.4
+        shell: bash
+        run: |
+          git clone --depth 1 --branch "$FLTK_TAG" https://github.com/fltk/fltk.git fltk-src
+          cmake -S fltk-src -B fltk-build -A x64 \
+            -DFLTK_BUILD_TEST=OFF -DFLTK_BUILD_EXAMPLES=OFF -DFLTK_BUILD_FLUID=OFF \
+            -DFLTK_BUILD_FLTK_OPTIONS=OFF -DFLTK_BUILD_HTML_DOCS=OFF -DFLTK_BUILD_PDF_DOCS=OFF
+          cmake --build fltk-build --config Release -j 4
+
+      - name: Compila DMX V2
+        shell: bash
+        run: |
+          cmake -S . -B build -A x64 -DFLTK_DIR="$PWD/fltk-build"
+          cmake --build build --config Release -j 4
+
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Pacchetto
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp build/Release/DmxV2.exe build/Release/dmxcli.exe profiles.json README.md dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DmxV2-Windows
+          path: dist/
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: FLTK 1.4 (stesso script usato in WSL)
+        run: bash scripts/setup-wsl.sh
+
+      - name: Compila DMX V2
+        run: |
+          cmake --preset linux-release
+          cmake --build --preset linux-release
+
+      - name: Test
+        run: ctest --test-dir out/build/linux-release --output-on-failure
+
+      - name: Pacchetto
+        run: |
+          mkdir -p dist/DmxV2
+          cp out/build/linux-release/DmxV2 out/build/linux-release/dmxcli profiles.json README.md dist/DmxV2/
+          cp packaging/linux/dmxv2.desktop packaging/linux/dmxv2.svg packaging/linux/dmxv2-128.png dist/DmxV2/
+          cp scripts/install-linux.sh dist/DmxV2/install.sh
+          tar -C dist -czf dist/DmxV2-linux-x64.tar.gz DmxV2
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DmxV2-Linux
+          path: dist/DmxV2-linux-x64.tar.gz

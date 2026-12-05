@@ -1,0 +1,38 @@
+// Profili personalizzati DMX V2.
+// Si aggiungono a quelli interni (dim1, rgb3, rgbw4, drgb4, drgbw5, par7, par8, rgbwau6, drgbwau7);
+// stessa "key" = sostituisce il profilo interno.
+// Tipi canale: dimmer, red, green, blue, white, amber, uv, strobe, function, speed, fixed
+//   strobe / function / speed: si comandano dal pannello "Effetti" della scheda Luci
+//   fixed: invia sempre "value"
+// "functions": significato dei valori del canale function (copiali dal manuale del tuo PAR).
+// Questo file va accanto all'eseguibile oppure nella cartella dati:
+//   Windows %APPDATA%\DmxV2   macOS ~/Library/Application Support/DmxV2   Linux ~/.config/dmxv2
+[
+  {
+    "key": "uking8",
+    "label": "U`King ZQ01061 - 8 canali",
+    "channels": [
+      {"type": "dimmer",   "label": "Dim"},
+      {"type": "red",      "label": "R"},
+      {"type": "green",    "label": "G"},
+      {"type": "blue",     "label": "B"},
+      {"type": "white",    "label": "W"},
+      {"type": "strobe",   "label": "Strobo"},
+      {"type": "function", "label": "Funzione"},
+      {"type": "speed",    "label": "Velocità"}
+    ],
+    "functions": [
+      {"label": "Nessuna (controllo DMX)", "from": 0,   "to": 50},
+      {"label": "Colore statico",          "from": 51,  "to": 100},
+      {"label": "Salto colori",            "from": 101, "to": 150},
+      {"label": "Pulsazione colori",       "from": 151, "to": 200},
+      {"label": "Sfumatura colori",        "from": 201, "to": 250},
+      {"label": "Attivazione audio",       "from": 251, "to": 255}
+    ]
+  },
+  {
+    "key": "uking4",
+    "label": "U`King ZQ01061 - 4 canali",
+    "channels": ["red", "green", "blue", "white"]
+  }
+]

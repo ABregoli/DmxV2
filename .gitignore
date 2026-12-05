@@ -1,0 +1,22 @@
+# cartelle di build
+build/
+fltk-build/
+fltk-src/
+dist/
+# file generati da CMake / Visual Studio quando si compila dentro la cartella dei sorgenti
+.vs/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.dir/
+Debug/
+Release/
+x64/
+*.user
+out/
+CMakeUserPresets.json

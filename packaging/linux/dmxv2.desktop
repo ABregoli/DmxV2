@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=DMX V2
+GenericName=Controllo luci DMX
+Comment=Controllo luci DMX512 tramite adattatore USB-RS485
+Exec=DmxV2
+Icon=dmxv2
+Terminal=false
+Categories=AudioVideo;Utility;
+Keywords=DMX;luci;PAR;RS485;scaletta;
+StartupWMClass=DmxV2
