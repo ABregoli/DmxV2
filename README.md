@@ -90,7 +90,17 @@ cmake --build build
 Solo core e CLI (senza FLTK): `-DDMXV2_BUILD_GUI=OFF`.
 
 ### Installare su Linux
-Due strade, a seconda che tu abbia il pacchetto già pronto o i sorgenti.
+
+**Con un comando** (Ubuntu, Debian, Mint, Fedora, Arch… su PC x86_64): apri il terminale e incolla
+```bash
+curl -fsSL https://raw.githubusercontent.com/ABregoli/DmxV2/main/scripts/get-dmxv2.sh | bash
+```
+Il comando scarica l'ultima versione dalle [Release](https://github.com/ABregoli/DmxV2/releases), installa DMX V2 nel menu delle applicazioni e propone di aggiungerti al gruppo `dialout`, che serve per l'adattatore USB. Se il sistema è troppo vecchio per il pacchetto pronto, o il PC non è x86_64, compila da solo dai sorgenti (con Ubuntu/Debian e simili).
+- Per tutti gli utenti: `... | bash -s -- --system`
+- Forzare la compilazione dai sorgenti: `... | bash -s -- --source`
+- Disinstallare: `... | bash -s -- --uninstall`
+
+Oppure, a mano, due strade a seconda che tu abbia il pacchetto già pronto o i sorgenti.
 
 **A) Pacchetto pronto** `DmxV2-linux-x64.tar.gz`, preso dagli Artifacts di GitHub (vedi sotto) o compilato da te:
 ```bash
@@ -167,6 +177,7 @@ Da Windows non si può compilare direttamente un'app per macOS: servono gli stru
    git push -u origin main
    ```
 3. Apri la scheda **Actions** del repository: la compilazione parte da sola e richiede circa 5–10 minuti. Puoi rilanciarla con *Run workflow*.
+   Per pubblicare una **Release**, cioè i pacchetti scaricabili da chiunque e usati dal comando di installazione Linux, crea un tag di versione: `git tag v2.0.1` e poi `git push origin v2.0.1`. In alternativa, su GitHub: *Releases → Draft a new release → Choose a tag*.
 4. Al termine, in fondo alla pagina dell'esecuzione, nella sezione **Artifacts**, scarichi:
    - **DmxV2-macOS**: `DmxV2-mac.zip` (app universale per Apple Silicon e Intel, macOS 11 o successivo), più `dmxcli` e `profiles.json`;
    - **DmxV2-Windows**: `DmxV2.exe`, `dmxcli.exe` e `profiles.json` in versione Release;

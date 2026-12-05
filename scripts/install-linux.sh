@@ -71,9 +71,15 @@ grp=dialout; getent group dialout >/dev/null || grp=uucp   # Arch/Manjaro usano 
 if ! id -nG "$USER" | tr ' ' '\n' | grep -qx "$grp"; then
   echo
   echo "Per usare l'adattatore USB-RS485 l'utente deve far parte del gruppo '$grp'."
-  read -r -p "Aggiungo $USER al gruppo $grp adesso? [S/n] " ans || ans="n"
+  ans="n"
+  # con "curl ... | bash" lo standard input è lo script stesso: la risposta si legge dal terminale
+  if [ -r /dev/tty ]; then
+    read -r -p "Aggiungo $USER al gruppo $grp adesso? [S/n] " ans < /dev/tty || ans="n"
+  else
+    echo "Esegui: sudo usermod -aG $grp $USER   (poi esci e rientra nella sessione)"
+  fi
   if [ -z "$ans" ] || [[ "$ans" =~ ^[SsYy] ]]; then
-    sudo usermod -aG "$grp" "$USER" && echo "Fatto: esci e rientra nella sessione perché abbia effetto."
+    sudo usermod -aG "$grp" "$USER" < /dev/tty && echo "Fatto: esci e rientra nella sessione perché abbia effetto."
   fi
 fi
 
