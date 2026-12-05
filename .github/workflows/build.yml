@@ -49,7 +49,7 @@ jobs:
           path: dist/
 
   windows:
-    runs-on: windows-latest
+    runs-on: windows-2022   # VS 2022 come in locale: con il compilatore più nuovo FLTK 1.4.5 dà C2169 su copysign
     steps:
       - uses: actions/checkout@v4
 
