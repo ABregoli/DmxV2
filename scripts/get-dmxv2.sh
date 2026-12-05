@@ -47,7 +47,13 @@ fi
 
 if [ "$from_source" = 0 ]; then
   say "Scarico l'ultima versione di DMX V2"
-  fetch "$PKG_URL" "$work/dmxv2.tar.gz"
+  if ! fetch "$PKG_URL" "$work/dmxv2.tar.gz" 2>/dev/null; then
+    echo "Nessun pacchetto pronto disponibile (Release non ancora pubblicata): compilo dai sorgenti."
+    from_source=1
+  fi
+fi
+
+if [ "$from_source" = 0 ]; then
   tar -xzf "$work/dmxv2.tar.gz" -C "$work"
   # il pacchetto è compilato su Ubuntu 24.04: su sistemi più vecchi la libc non basta
   if ! out="$("$work/DmxV2/dmxcli" profiles 2>&1 >/dev/null)" && grep -q "GLIBC" <<<"$out"; then
@@ -70,7 +76,9 @@ fi
 say "Scarico i sorgenti"
 fetch "$SRC_URL" "$work/src.tar.gz"
 tar -xzf "$work/src.tar.gz" -C "$work"
-src="$work/$(tar -tzf "$work/src.tar.gz" | head -1 | cut -d/ -f1)"
+src=""
+for d in "$work"/*/; do src="${d%/}"; done   # unica cartella estratta (es. DmxV2-main)
+[ -n "$src" ] && [ -f "$src/scripts/setup-wsl.sh" ] || { echo "Sorgenti non validi" >&2; exit 1; }
 say "Preparo il sistema (compilatore, librerie, FLTK 1.4: 5-10 minuti)"
 if [ -r /dev/tty ]; then bash "$src/scripts/setup-wsl.sh" < /dev/tty; else bash "$src/scripts/setup-wsl.sh"; fi
 say "Compilo"
